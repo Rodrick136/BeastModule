@@ -1,9 +1,9 @@
-import { ref, toRaw } from "vue";
-import { Logger } from "./logging";
+import { useThrottleFn } from "@vueuse/core";
 import { diff } from "just-diff";
 import extend from "just-extend";
+import { ref, toRaw } from "vue";
 import type * as TYPES from "@/types/beast-types";
-import { useThrottleFn } from "@vueuse/core";
+import { Logger } from "./logging";
 
 const MODULE_SCOPE = "beast" as const;
 
@@ -53,7 +53,7 @@ export const DEFAULT_LEGEND_TAB_DATA: TYPES.LegendTabData = {
   showGifts: true,
 };
 
-export function Clone<T extends unknown>(data: T) {
+export function Clone<T>(data: T) {
   const value = toRaw(data);
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -88,8 +88,19 @@ export function StoreModuleData(data: TYPES.ModuleData) {
   return _storeModuleData(data);
 }
 
+/** The subset of the MtA system's actor data this module reads. */
+export type MtASystemData = Record<string, unknown> & {
+  characterType?: string;
+  characterVariant?: string;
+};
+
+type FlagActor = {
+  setFlag(scope: string, key: string, value: unknown): Promise<unknown>;
+  getFlag(scope: string, key: string): unknown;
+};
+
 export function StoreDataToActor(
-  actor: any,
+  actor: FlagActor,
   key: string,
   value: unknown,
   scope = MODULE_SCOPE,
@@ -98,7 +109,7 @@ export function StoreDataToActor(
 }
 
 export function RetrieveDataFromActor(
-  actor: any,
+  actor: FlagActor,
   key: string,
   scope = MODULE_SCOPE,
 ) {
@@ -171,7 +182,7 @@ export const SatietyConditionMap = [
 ] as const;
 
 function getDefaultTabData<T extends keyof TYPES.TabMap>(type: T) {
-  let result;
+  let result: TYPES.TabMap[keyof TYPES.TabMap] | undefined;
   switch (type) {
     case "LIFE": {
       result = DEFAULT_LIFE_TAB_DATA;
@@ -193,9 +204,9 @@ export function StoreTabData<T extends keyof TYPES.TabMap>(
 ) {
   const actor = game.actors?.get(id);
   if (actor) {
-    const system = actor.system as any;
+    const system = actor.system as MtASystemData;
     const key = `${system.characterVariant}${type}`;
-    return StoreDataToActor(actor, key, value);
+    return StoreDataToActor(actor as unknown as FlagActor, key, value);
   } else {
     throw new Error("No actor present when attempting to save data!");
   }
@@ -207,10 +218,13 @@ export function RetrieveTabData<T extends keyof TYPES.TabMap>(
 ) {
   const actor = game.actors?.get(id);
   if (actor) {
-    const system = actor.system as any;
+    const system = actor.system as MtASystemData;
     const key = `${system.characterVariant}${type}`;
 
-    const stored_data = RetrieveDataFromActor(actor, key) as TYPES.TabData<T> | undefined;
+    const stored_data = RetrieveDataFromActor(
+      actor as unknown as FlagActor,
+      key,
+    ) as TYPES.TabData<T> | undefined;
     if (!stored_data) return undefined;
 
     const default_data = getDefaultTabData<T>(type);
@@ -221,11 +235,11 @@ export function RetrieveTabData<T extends keyof TYPES.TabMap>(
   }
 }
 
-function getValueByPath(obj: any, path: (string | number)[]) {
-  return path.reduce((current, key) => {
+function getValueByPath(obj: unknown, path: (string | number)[]) {
+  return path.reduce<unknown>((current, key) => {
     // Check if current is a valid object/array and not null
     return typeof current === "object" && current !== null
-      ? current[key]
+      ? (current as Record<string | number, unknown>)[key]
       : undefined;
   }, obj);
 }
@@ -298,12 +312,14 @@ export function useTabStorage<T extends keyof TYPES.TabMap>(
 }
 
 export function Handlize(str: string) {
-  return str
-    .toLowerCase()
-    // only allow a-z and 0-9, replace all other characters with a dash
-    .replace(/[^a-z0-9]+/g, "-")
-    // replace multiple dashes with a single dash
-    .replace(/-+/g, "-")
-    // remove leading and trailing dashes
-    .replace(/^-+|-+$/g, "");
+  return (
+    str
+      .toLowerCase()
+      // only allow a-z and 0-9, replace all other characters with a dash
+      .replace(/[^a-z0-9]+/g, "-")
+      // replace multiple dashes with a single dash
+      .replace(/-+/g, "-")
+      // remove leading and trailing dashes
+      .replace(/^-+|-+$/g, "")
+  );
 }

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import { onMounted, shallowRef } from "vue";
 import * as DATA from "@/scripts/utils/data";
 import { Logger } from "@/scripts/utils/logging";
-import { onMounted, shallowRef } from "vue";
 
 const props = defineProps<{
   id: string;

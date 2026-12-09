@@ -1,24 +1,12 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": [
-    "src/**/*",
-    "vite.config.ts",
-    "build_module.ts"
-  ],
+  "include": ["src/**/*", "vite.config.ts", "build_module.ts"],
   "compilerOptions": {
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "target": "esnext",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     },
-    "types": [
-      "fvtt-types"
-    ]
+    "types": ["fvtt-types"]
   }
 }

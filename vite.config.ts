@@ -1,9 +1,9 @@
-import { defineConfig, type UserConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
 import { readdir } from "node:fs/promises";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig, type UserConfig } from "vite";
 
 // https://vite.dev/config/
-export default defineConfig(async ({ command, mode }) => {
+export default defineConfig(async () => {
   const cwd = process.cwd();
   const scripts = (
     await readdir("./src/scripts", {
@@ -16,23 +16,23 @@ export default defineConfig(async ({ command, mode }) => {
   console.log("Found scripts:", scripts);
 
   return {
-    base: '/modules/beast/scripts/',
+    base: "/modules/beast/scripts/",
     plugins: [vue()],
     resolve: {
       alias: {
-        "@": `${cwd}/src`
-      }
+        "@": `${cwd}/src`,
+      },
     },
     build: {
-      outDir: 'script-build',
-      assetsDir: './',
+      outDir: "script-build",
+      assetsDir: "./",
       minify: true,
       sourcemap: "inline",
       cssCodeSplit: false,
       modulePreload: false,
       rolldownOptions: {
-        input: scripts
-      }
-    }
+        input: scripts,
+      },
+    },
   } satisfies UserConfig;
-})
+});

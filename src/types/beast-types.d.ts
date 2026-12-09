@@ -47,9 +47,9 @@ export type LairTraitV1 = {
 export type LairTrait =
   | LairTraitV1
   | {
-    name: string;
-    effect: string;
-  };
+      name: string;
+      effect: string;
+    };
 
 export type Chamber = {
   __version: 1;

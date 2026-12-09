@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import { html } from "common-tags";
+import type { PropType } from "vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import type { ScreenGM } from "@/scripts/screen-gm/application";
 import {
   Clone,
@@ -8,9 +11,6 @@ import {
 import { Logger } from "@/scripts/utils/logging";
 import { BeatPrompt } from "@/scripts/utils/prompts";
 import { renderDicePoolForm } from "@/scripts/utils/rolls/rolls";
-import { html } from "common-tags";
-import type { PropType } from "vue";
-import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
 const isGM = !!game.user?.isGM;
 if (!isGM) {
@@ -23,7 +23,7 @@ const props = defineProps({
     required: true,
   },
   context: {
-    type: Object as PropType<any>,
+    type: Object as PropType<foundry.applications.api.ApplicationV2.RenderContext>,
     required: true,
   },
 });

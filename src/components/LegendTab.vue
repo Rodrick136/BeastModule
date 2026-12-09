@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import * as TYPES from "@/types/beast-types";
-import * as DATA from "@/scripts/utils/data";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
-import EffectsList from "./EffectsList.vue";
-import { renderDicePoolForm } from "@/scripts/utils/rolls/rolls";
 import { useThrottleFn } from "@vueuse/core";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import * as DATA from "@/scripts/utils/data";
 import { ConfirmationPrompt } from "@/scripts/utils/prompts.ts";
+import { renderDicePoolForm } from "@/scripts/utils/rolls/rolls";
+import * as TYPES from "@/types/beast-types";
+import EffectsList from "./EffectsList.vue";
 
 const props = defineProps<{
   id: string;
@@ -14,8 +14,8 @@ const { state, save } = DATA.useTabStorage(props.id, "LEGEND");
 
 const isGM = Boolean(game.user?.isGM);
 const showAuditLog = shallowRef(false);
-const actor = game.actors?.get(props.id) as any;
-const system = actor?.system as any;
+const actor = game.actors?.get(props.id);
+const system = actor?.system as DATA.MtASystemData | undefined;
 const variant = system?.characterVariant || "beast";
 
 const setSatiety = useThrottleFn((newSatiety: number) => {
@@ -91,7 +91,7 @@ const deleteLairTrait = async (index: number) => {
   if (!confirm) return;
 
   const deleted_trait = state.value.lairTraits[index];
-  const new_traits = state.value.lairTraits.filter((item, i) => index !== i);
+  const new_traits = state.value.lairTraits.filter((_item, i) => index !== i);
   state.value.lairTraits = new_traits;
 
   ui.notifications?.info(`Deleted trait with name: ${deleted_trait?.name}`);
@@ -127,7 +127,7 @@ const deleteChamber = async (index: number) => {
   if (!confirm) return;
 
   const deleted_chamber = state.value.chambers[index];
-  const new_chambers = state.value.chambers.filter((item, i) => index !== i);
+  const new_chambers = state.value.chambers.filter((_item, i) => index !== i);
   state.value.chambers = new_chambers;
 
   ui.notifications?.info(`Deleted chamber with name: ${deleted_chamber?.name}`);
@@ -168,7 +168,7 @@ const deleteNightmare = async (index: number) => {
   if (!confirm) return;
 
   const deleted_item = state.value.nightmares[index];
-  const new_items = state.value.nightmares.filter((item, i) => index !== i);
+  const new_items = state.value.nightmares.filter((_item, i) => index !== i);
   state.value.nightmares = new_items;
 
   ui.notifications?.info(`Deleted nightmare with name: ${deleted_item?.name}`);
@@ -209,7 +209,7 @@ const deleteAtavism = async (index: number) => {
   if (!confirm) return;
 
   const deleted_item = state.value.atavisms[index];
-  const new_items = state.value.atavisms.filter((item, i) => index !== i);
+  const new_items = state.value.atavisms.filter((_item, i) => index !== i);
   state.value.atavisms = new_items;
 
   ui.notifications?.info(`Deleted atavism with name: ${deleted_item?.name}`);
@@ -248,7 +248,7 @@ const deleteGift = async (index: number) => {
   if (!confirm) return;
 
   const deleted_item = state.value.gifts[index];
-  const new_items = state.value.gifts.filter((item, i) => index !== i);
+  const new_items = state.value.gifts.filter((_item, i) => index !== i);
   state.value.gifts = new_items;
 
   ui.notifications?.info(`Deleted gift with name: ${deleted_item?.name}`);

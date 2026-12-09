@@ -1,8 +1,8 @@
 /// <reference types="bun" />
-import { glob, readdir } from "node:fs/promises";
+import { glob } from "node:fs/promises";
 import path from "node:path";
-import ModuleJSON from "./src/module.json" with { type: "json" };
 import PackageJSON from "./package.json" with { type: "json" };
+import ModuleJSON from "./src/module.json" with { type: "json" };
 
 console.log("Building Foundry Module...");
 
@@ -23,19 +23,18 @@ await Bun.$`cp -r ./src/styles/*.css ${output}/styles/`.quiet();
 await Bun.$`cp -r ./src/lang ${output}/`.quiet();
 await Bun.$`cp -r ./src/assets ${output}/`.quiet();
 
-const SCRIPTS = [];
-const STYLES = [];
+const SCRIPTS: string[] = [];
+const STYLES: string[] = [];
 {
-  const vite_files: string[] = []
+  const vite_files: string[] = [];
   for await (const script of glob("./script-build/*")) {
     vite_files.push(script);
   }
   console.log(`Found ${vite_files.length} vite build files`, vite_files);
 
-
   for await (const src of glob("./src/scripts/*.ts")) {
     const name = path.basename(src, ".ts");
-    const vite_reg = new RegExp(`${name}-.*\.js$`);
+    const vite_reg = new RegExp(`${name}-.*.js$`);
 
     const built_script = vite_files.find((f) => vite_reg.test(f));
     if (built_script) {
@@ -50,15 +49,13 @@ const STYLES = [];
   console.log(`Found ${STYLES.length} vite css files`, STYLES);
 }
 
-
-
 // Copy files to output
 {
-  const module_json = JSON.parse(JSON.stringify(ModuleJSON)) as typeof ModuleJSON;
+  const module_json = JSON.parse(
+    JSON.stringify(ModuleJSON),
+  ) as typeof ModuleJSON;
   module_json.version = VERSION;
   const version_label = VERSION.replace(/\./g, "_");
-
-
 
   const change_name = async (file: string) => {
     const basename = path.basename(file);
@@ -70,20 +67,20 @@ const STYLES = [];
     console.log("Change Name:", {
       file,
       move_to,
-    })
+    });
     await Bun.$`mv ${file} ${move_to}`.quiet();
 
     return name;
-  }
+  };
   for (let i = 0; i < SCRIPTS.length; i++) {
     const file = SCRIPTS[i];
     const name = await change_name(`${output}/scripts/${file}`);
     SCRIPTS[i] = name;
   }
-  for await (const file of glob('./src/styles/*.css')) {
+  for await (const file of glob("./src/styles/*.css")) {
     const og_name = path.basename(file);
     const name = await change_name(`${output}/styles/${og_name}`);
-    const index = STYLES.findIndex((s) => s === og_name) as number;
+    const index = STYLES.indexOf(og_name);
     STYLES[index] = name;
   }
 

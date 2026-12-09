@@ -1,5 +1,5 @@
+import type { ScreenGM } from "@/scripts/screen-gm/application";
 import type { MTA } from "../../../foundry/data/Data/systems/mta/module/config.js";
-import type { ScreenGM } from "@/scripts/screen-gm/application"
 
 declare global {
   interface CONFIG {
@@ -38,7 +38,8 @@ declare global {
 
 declare module "*.vue" {
   import type { DefineComponent } from "vue";
-  const component: DefineComponent<object, object, any>;
+
+  const component: DefineComponent<object, object, unknown>;
   export default component;
 }
 

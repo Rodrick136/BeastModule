@@ -1,4 +1,14 @@
 <script lang="ts" setup>
+import { useLocalStorage } from "@vueuse/core";
+import {
+  computed,
+  type PropType,
+  reactive,
+  ref,
+  shallowRef,
+  toRaw,
+  watch,
+} from "vue";
 import { Clone, Handlize } from "@/scripts/utils/data";
 import { Logger } from "@/scripts/utils/logging";
 import { ConfirmationPrompt } from "@/scripts/utils/prompts";
@@ -9,19 +19,9 @@ import type {
 } from "@/scripts/utils/rolls/dice-pool-form";
 import {
   DEFAULT_ROLL_OPTIONS,
-  printDicePool,
   type DicePool,
+  printDicePool,
 } from "@/scripts/utils/rolls/rolls";
-import { useLocalStorage } from "@vueuse/core";
-import {
-  computed,
-  reactive,
-  ref,
-  shallowRef,
-  toRaw,
-  watch,
-  type PropType,
-} from "vue";
 
 const props = defineProps({
   application: {
@@ -76,7 +76,7 @@ watch(
           newApp.dicePoolOptions.rollOptions,
         )) {
           if (key in rollOptions.value) {
-            (rollOptions.value as any)[key] = value;
+            (rollOptions.value as Record<string, unknown>)[key] = value;
           }
         }
       }

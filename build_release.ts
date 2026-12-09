@@ -1,5 +1,6 @@
 /// <reference types="bun" />
-export { }
+export {};
+
 console.log("Building release...");
 
 // run build_module.ts

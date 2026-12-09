@@ -1,14 +1,14 @@
-import { Logger } from "@/scripts/utils/logging";
-import MTAConfig from "@/scripts/data/mta_config";
-import Definitions from "../components/definitions";
 import { html } from "common-tags";
+import MTAConfig from "@/scripts/data/mta_config";
+import { Logger } from "@/scripts/utils/logging";
+import Definitions from "../components/definitions";
+import { ScreenGM } from "./screen-gm/application";
+import { RegisterModuleData } from "./utils/data";
+import type { DicePoolOptions } from "./utils/rolls/dice-pool-form";
 import {
   diceRollerMacroClicked,
   renderDicePoolForm,
 } from "./utils/rolls/rolls";
-import { ScreenGM } from "./screen-gm/application";
-import { RegisterModuleData } from "./utils/data";
-import type { DicePoolOptions } from "./utils/rolls/dice-pool-form";
 
 window.BeastEphemeralData = {
   debug: true,
@@ -48,8 +48,8 @@ Hooks.on("getSceneControlButtons", (controls) => {
     visible: game.user?.isGM,
     order: 100,
     toggle: false,
-    onChange: async (event, active) => {
-      // Logger("Beast GM Screen Button Clicked", { event, active });
+    onChange: async () => {
+      // Logger("Beast GM Screen Button Clicked");
       const screen = window.BeastEphemeralData.gm_screen ?? new ScreenGM();
       window.BeastEphemeralData.gm_screen = screen;
       try {
@@ -141,10 +141,10 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     const button = html.find("div.characterMacroPanel .diceRollerButton");
     button.on("click", () => diceRollerMacroClicked(app, html));
   }
-  // @ts-ignore
+  // @ts-expect-error
   if (app.actor.type !== "character") return;
 
-  // @ts-ignore
+  // @ts-expect-error
   if (app.actor.system.characterType !== "beast") return;
 
   const id = app.actor.id ?? app.id.toString();
@@ -152,7 +152,7 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     window.BeastEphemeralData.actors[id] = {
       id: id,
       name: app.actor.name,
-      // @ts-ignore
+      // @ts-expect-error
       activeTab: app._tabs[0]?.active ?? "attributes",
       changedElement: null,
       scrollY: null,
@@ -170,8 +170,6 @@ Hooks.on("renderActorSheet", (app, html, data) => {
   const sheet_body = html.find("section.sheet-body");
   if (sheet_tabs.children("a[data-tab=beastLife]").length === 0) {
     sheet_tabs.append(lifeNavItem);
-    // @ts-ignore
-    //const customNote = app.actor.getFlag("beast", "customNote") || "";
     const tab = `<div class="tab beastLife" data-tab="beastLife">
       <beast-life-tab id="${id}"></beast-life-tab>
     </div>`;
@@ -179,8 +177,6 @@ Hooks.on("renderActorSheet", (app, html, data) => {
   }
   if (sheet_tabs.children("a[data-tab=beastLegend]").length === 0) {
     sheet_tabs.append(legendNavItem);
-    // @ts-ignore
-    //const customNote = app.actor.getFlag("beast", "customNote") || "";
     const tab = `<div class="tab beastLegend" data-tab="beastLegend">
       <beast-legend-tab id="${id}"></beast-legend-tab>
     </div>`;

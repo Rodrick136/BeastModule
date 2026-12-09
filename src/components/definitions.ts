@@ -5,13 +5,14 @@ const LifeTabDefinition = defineCustomElement(LifeTab, {
   shadowRoot: false,
 });
 
-
 const LegendTab = await import("./LegendTab.vue").then((m) => m.default);
 const LegendTabDefinition = defineCustomElement(LegendTab, {
   shadowRoot: false,
 });
 
-const DicePoolOptions = await import("./DicePoolOptions.vue").then((m) => m.default);
+const DicePoolOptions = await import("./DicePoolOptions.vue").then(
+  (m) => m.default,
+);
 const DicePoolOptionsDefinition = defineCustomElement(DicePoolOptions, {
   shadowRoot: false,
 });
@@ -22,7 +23,10 @@ const DicePoolOptionsDefinition = defineCustomElement(DicePoolOptions, {
 function init() {
   window.customElements.define("beast-life-tab", LifeTabDefinition);
   window.customElements.define("beast-legend-tab", LegendTabDefinition);
-  window.customElements.define("beast-dice-pool-options", DicePoolOptionsDefinition);
+  window.customElements.define(
+    "beast-dice-pool-options",
+    DicePoolOptionsDefinition,
+  );
 }
 
 export default { init };

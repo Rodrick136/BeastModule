@@ -1,7 +1,7 @@
 import { html } from "common-tags";
+import { Clone } from "../data";
 import { Logger } from "../logging";
 import { DicePoolForm, type DicePoolOptions } from "./dice-pool-form";
-import { Clone } from "../data";
 
 export type DicePool = {
   name: string;
@@ -28,7 +28,7 @@ export const DEFAULT_ROLL_OPTIONS: RollOptions = {
 type DicePoolsResolved = {
   config: RollOptions;
   formula: string;
-  rolls: Roll.Evaluated<Roll<{}>>[];
+  rolls: Roll.Evaluated<Roll>[];
 };
 
 function preparePools(dicePools: DicePool[]) {
@@ -121,8 +121,8 @@ function printDicePoolsResolved(name: string, resolved: DicePoolsResolved) {
       let exploded = 0;
 
       for (const result of die.results) {
-        const success = !!result.success ? "success" : "failure";
-        const explodedClass = !!result.exploded ? "exploded" : "";
+        const success = result.success ? "success" : "failure";
+        const explodedClass = result.exploded ? "exploded" : "";
         if (result.exploded) exploded++;
 
         const dramaticFailure = result.result === 1 ? "dramatic-failure" : "";
@@ -322,7 +322,7 @@ export async function diceRollerMacroClicked(
 ) {
   Logger("Dice Roller Macro Clicked", { app });
   const element = html[0];
-  const system = app.actor.system as Record<string, any>;
+  const system = app.actor.system as Record<string, unknown>;
   const rollableInputs = element.querySelectorAll(
     "input[data-trait].attribute-check:checked",
   ) as NodeListOf<HTMLInputElement>;
@@ -333,7 +333,10 @@ export async function diceRollerMacroClicked(
     Logger("Processing rollable input", { input, data_trait });
 
     const parts = data_trait.split(".");
-    const trait = parts.reduce((acc, key) => acc?.[key], system);
+    const trait = parts.reduce<unknown>(
+      (acc, key) => (acc as Record<string, unknown> | undefined)?.[key],
+      system,
+    ) as { final?: number; value?: number } | undefined;
     if (trait) {
       const label = element.querySelector(
         `label[for="${input.id}"]`,

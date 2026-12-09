@@ -1,4 +1,8 @@
-export function Logger(message: string, data?: unknown, type: "log" | "error" = "log") {
+export function Logger(
+  message: string,
+  data?: unknown,
+  type: "log" | "error" = "log",
+) {
   if (window.BeastEphemeralData.debug === false) {
     return;
   }

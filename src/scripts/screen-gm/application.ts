@@ -1,9 +1,10 @@
-import { createApp, type App } from "vue";
+import { type App, createApp } from "vue";
 import CompScreenGM from "@/components/ScreenGM.vue";
 
 const { ApplicationV2 } = foundry.applications.api;
 type RenderOptions = foundry.applications.types.ApplicationRenderOptions;
 type ClosingOptions = foundry.applications.types.ApplicationClosingOptions;
+type RenderContext = foundry.applications.api.ApplicationV2.RenderContext;
 
 export class ScreenGM extends ApplicationV2 {
   private _vueApp: App<Element> | null = null;
@@ -22,9 +23,9 @@ export class ScreenGM extends ApplicationV2 {
   };
 
   protected override async _renderHTML(
-    context: any,
-    options: RenderOptions,
-  ): Promise<any> {
+    context: RenderContext,
+    _options: RenderOptions,
+  ): Promise<App<Element>> {
     // 1. Clean up old instance if it exists
     if (this._vueApp) {
       this._vueApp.unmount();
@@ -44,7 +45,7 @@ export class ScreenGM extends ApplicationV2 {
   protected override async _replaceHTML(
     result: App<Element>,
     content: HTMLElement,
-    options: RenderOptions,
+    _options: RenderOptions,
   ): Promise<void> {
     // 4. Wipe the container and mount Vue
     content.innerHTML = "";
