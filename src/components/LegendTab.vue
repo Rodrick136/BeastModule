@@ -1081,20 +1081,4 @@ const deleteGift = async (index: number) => {
   display: flex;
   gap: 0.5rem;
 }
-
-.dice-tooltip .dice-rolls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  row-gap: 0.5rem;
-}
-.die-result {
-  display: flex;
-  flex-direction: column;
-  width: 24px;
-}
-.die-result p {
-  margin: 0;
-}
 </style>

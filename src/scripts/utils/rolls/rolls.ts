@@ -110,105 +110,80 @@ async function resolveDicePools(options?: Partial<RollOptions>) {
 function printDicePoolsResolved(name: string, resolved: DicePoolsResolved) {
   const { config, rolls } = resolved;
 
-  const parts = [];
-  for (const roll of rolls) {
-    const die_parts = [];
+  const attempts = [];
+  for (const [rollIndex, roll] of rolls.entries()) {
+    const pools = [];
     for (const die of roll.dice) {
       const pool = config.dicePools.find((p) => p.name === die.options.flavor);
       const isFateRoll = pool?.name === "Fate";
 
-      const list: string[] = [];
+      const dice: string[] = [];
       let exploded = 0;
 
       for (const result of die.results) {
-        const success = result.success ? "success" : "failure";
-        const explodedClass = result.exploded ? "exploded" : "";
         if (result.exploded) exploded++;
-
-        const dramaticFailure = result.result === 1 ? "dramatic-failure" : "";
-        const fate = isFateRoll ? `fate-roll ${dramaticFailure}`.trim() : "";
-        const classList = [success, explodedClass, fate]
+        const classes = [
+          "beast-die",
+          result.success ? "success" : "failure",
+          result.exploded ? "exploded" : "",
+          // .fate-roll(.success|.dramatic-failure) drives the total's styling
+          isFateRoll ? "fate-roll" : "",
+          isFateRoll && result.result === 1 ? "dramatic-failure" : "",
+        ]
           .filter(Boolean)
           .join(" ");
-
-        const classes = `roll die d10 ${classList}`.trim();
-        const resultHtml: string = html`<li class="die-result">
-          <p class="${classes}">${result.result}</p>
-        </li>`;
-        list.push(resultHtml);
+        const title = result.exploded ? "Exploded: added another die" : "";
+        dice.push(
+          html`<li class="${classes}" title="${title}">${result.result}</li>`,
+        );
       }
-      const part = html` <header class="part-header flexrow">
-          <span class="part-formula">Part Name:</span>
-          <span class="part-total">${die?.options?.flavor ?? "Unknown"}</span>
-        </header>
-        <header class="part-header flexrow">
-          <span class="part-formula">Formula:</span>
-          <span class="part-total">${die.formula.split("[")[0]}</span>
-        </header>
-        <header class="part-header flexrow">
-          <span class="part-formula">Number:</span>
-          <span class="part-total">${pool?.num}</span>
-        </header>
-        <header class="part-header flexrow">
-          <span class="part-formula">Condition:</span>
-          <span class="part-total">${pool?.condition ?? 0}</span>
-        </header>
-        <header class="part-header flexrow">
-          <span class="part-formula">Successes:</span>
-          <span class="part-total">${die.total}</span>
-        </header>
-        <header class="part-header flexrow">
-          <span class="part-formula">Exploded:</span>
-          <span class="part-total">${exploded}</span>
-        </header>
-        <ol class="dice-rolls">
-          ${list}
-        </ol>`;
-      die_parts.push(part);
+
+      const meta = [`${pool?.num ?? die.number} dice`];
+      if (pool?.condition) {
+        meta.push(
+          `condition ${pool.condition > 0 ? "+" : ""}${pool.condition}`,
+        );
+      }
+      if (exploded > 0) meta.push(`${exploded} exploded`);
+
+      pools.push(html`<div class="beast-pool">
+        <div class="beast-pool-head">
+          <span class="beast-pool-name">${die.options.flavor ?? "Unknown"}</span>
+          <span class="beast-pool-formula">${die.formula.split("[")[0]}</span>
+          <span class="beast-pool-successes">${die.total}</span>
+        </div>
+        <div class="beast-pool-meta">${meta.join(" · ")}</div>
+        <ol class="beast-dice">
+          ${dice}
+        </ol>
+      </div>`);
     }
 
-    const roll_num = rolls.indexOf(roll) + 1;
-    const even_or_odd = roll_num % 2 === 0 ? "even" : "odd";
-    const roll_html = html`<section class="tooltip-part ${even_or_odd}">
-      <div class="dice">
-        <header class="part-header flexrow">
-          <span class="part-formula">Roll #:</span>
-          <span class="part-total">${roll_num}</span>
-        </header>
-        ${die_parts}
-      </div>
-    </section>`;
-    parts.push(roll_html);
+    const heading =
+      rolls.length > 1
+        ? html`<h5 class="beast-attempt-head">
+            <span>Roll ${rollIndex + 1}</span>
+            <span>${roll.total} successes</span>
+          </h5>`
+        : "";
+    attempts.push(html`<section class="beast-attempt">
+      ${heading} ${pools}
+    </section>`);
   }
 
-  const config_html = html`<section class="tooltip-part">
-    <div class="dice">
-      <header class="part-header flexrow">
-        <span class="part-formula">Amount:</span>
-        <span class="part-total">${config.amount}</span>
-      </header>
-      <header class="part-header flexrow">
-        <span class="part-formula">Success Threshold:</span>
-        <span class="part-total">${config.successThreshold}</span>
-      </header>
-      <header class="part-header flexrow">
-        <span class="part-formula">Explodes:</span>
-        <span class="part-total"
-          >${config.explodes ? config.explodes : "No"}</span
-        >
-      </header>
-      <header class="part-header flexrow">
-        <span class="part-formula">Rote Quality:</span>
-        <span class="part-total">${config.rote ? "Yes" : "No"}</span>
-      </header>
-    </div>
-  </section>`;
+  const settings = [
+    ["Rolls", config.amount],
+    ["Success on", `${config.successThreshold}+`],
+    ["Again", config.explodes ? `${config.explodes}-again` : "None"],
+    ["Rote", config.rote ? "Yes" : "No"],
+  ].map(
+    ([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`,
+  );
 
   let successTotal = 0;
   for (const roll of rolls) {
     successTotal += roll.total;
   }
-  //dramaticFailure
 
   const exceptional =
     successTotal >= config.amount * 5 ? "exceptional-success" : "";
@@ -221,7 +196,12 @@ function printDicePoolsResolved(name: string, resolved: DicePoolsResolved) {
     <div class="dice-result">
       <div class="dice-formula">${name}</div>
       <div class="dice-tooltip">
-        <div class="wrapper">${config_html} ${parts}</div>
+        <div class="wrapper">
+          <div class="beast-roll-details">
+            <dl class="beast-roll-settings">${settings}</dl>
+            ${attempts}
+          </div>
+        </div>
       </div>
 
       <h4 class="dice-total ${outcome} ${exceptional}">${successTotal}</h4>
