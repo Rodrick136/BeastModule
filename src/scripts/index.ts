@@ -114,13 +114,13 @@ Hooks.on("renderChatInput", (chatApp, elements) => {
 const lifeNavItem = `<a class="item" data-tab="beastLife">Life</a>` as const;
 const legendNavItem =
   `<a class="item" data-tab="beastLegend">Legend</a>` as const;
+// Matches MtA 0.18.1+ macro buttons, which use Foundry's tooltip system.
 const diceRollerMacro = html`<div
-  class="button charMacroButton diceRollerButton tooltip"
+  class="button charMacroButton diceRollerButton"
   style="filter: hue-rotate(165deg);"
+  data-tooltip-text="Opens a Dice Roller form that allows you to roll a dice pool."
+  data-tooltip-direction="UP"
 >
-  <span class="tooltip-text"
-    >Opens a Dice Roller form that allows you to roll a dice pool.</span
-  >
   <img
     src="systems/mta/icons/gui/d10.svg"
     alt="Dice Roller"
