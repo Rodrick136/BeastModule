@@ -83,8 +83,19 @@ Hooks.on("renderChatInput", (chatApp, elements) => {
       "cofd-d10-roller",
       "beast-dice-roller",
     );
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Dice Roller");
     btn.setAttribute("data-tooltip", "Dice Roller");
     btn.setAttribute("data-tooltip-direction", "DOWN");
+
+    // MtA 0.19+ renders the d10 as an <img> child rather than via CSS.
+    const icon = document.createElement("img");
+    icon.classList.add("cofd-d10-roller-icon");
+    icon.src = "systems/mta/icons/gui/d10.svg";
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    btn.appendChild(icon);
+
     btn.addEventListener("click", (event) => {
       event.preventDefault();
       const actor =
