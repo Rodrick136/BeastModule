@@ -60,7 +60,8 @@ const addBeat = async () => {
       sound: "modules/beast/assets/beat-click.mp3",
     },
     {
-      rollMode: "publicroll",
+      // @ts-expect-error fvtt-types 13 lacks Foundry 14's messageMode option
+      messageMode: "public",
       chatBubble: false,
     },
   );

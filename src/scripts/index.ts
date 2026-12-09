@@ -71,9 +71,9 @@ Hooks.on("renderChatInput", (chatApp, elements) => {
   Logger("Adding Dice Roller Button", {
     chatApp,
     elements,
-    root: elements["#roll-privacy"],
+    root: elements["#message-modes"],
   });
-  const root = elements["#roll-privacy"] as HTMLDivElement | undefined;
+  const root = elements["#message-modes"] as HTMLDivElement | undefined;
   if (!root) return;
 
   const makeBTN = () => {

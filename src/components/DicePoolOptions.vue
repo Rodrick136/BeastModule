@@ -5,6 +5,7 @@ import { ConfirmationPrompt } from "@/scripts/utils/prompts";
 import type {
   DicePoolForm,
   DicePoolOptions,
+  MessageMode,
 } from "@/scripts/utils/rolls/dice-pool-form";
 import {
   DEFAULT_ROLL_OPTIONS,
@@ -32,11 +33,11 @@ const props = defineProps({
 const dicePoolOptions = ref<{
   cat: string;
   name: string;
-  rollMode: ChatMessage.PassableRollMode;
+  messageMode: MessageMode;
 }>({
   cat: "UnCategorized",
   name: "Roll",
-  rollMode: CONST.DICE_ROLL_MODES.PUBLIC,
+  messageMode: "public",
 });
 
 const storageKey = shallowRef("beast--rollOptionsForm");
@@ -50,13 +51,17 @@ watch(
       });
       const cat = newApp.dicePoolOptions.cat || "UnCategorized";
       const name = newApp.dicePoolOptions.name || "Roll";
-      let rollMode = newApp.dicePoolOptions.rollMode;
-      if (!rollMode) {
-        const defaultRollMode = game.settings?.get("core", "rollMode");
-        rollMode = defaultRollMode ?? CONST.DICE_ROLL_MODES.PUBLIC;
+      let messageMode = newApp.dicePoolOptions.messageMode;
+      if (!messageMode) {
+        const defaultMode = game.settings?.get(
+          "core",
+          // @ts-expect-error fvtt-types 13 lacks Foundry 14's core.messageMode
+          "messageMode",
+        ) as MessageMode | undefined;
+        messageMode = defaultMode ?? "public";
       }
 
-      dicePoolOptions.value = { cat, name, rollMode };
+      dicePoolOptions.value = { cat, name, messageMode };
 
       const handle = Handlize(`${cat}-${name}`);
       const key = `beast--rollOptionsForm::${handle}`;
@@ -422,12 +427,12 @@ function rollAFateDie() {
       <p>Roll Mode:</p>
       <select
         type="text"
-        v-model="dicePoolOptions.rollMode"
+        v-model="dicePoolOptions.messageMode"
       >
-        <option value="publicroll">Public Roll</option>
-        <option value="gmroll">GM Roll</option>
-        <option value="blindroll">Blind Roll</option>
-        <option value="selfroll">Self Roll</option>
+        <option value="public">Public Roll</option>
+        <option value="gm">GM Roll</option>
+        <option value="blind">Blind Roll</option>
+        <option value="self">Self Roll</option>
       </select>
     </label>
     <div

@@ -262,10 +262,11 @@ export async function printDicePool(form: DicePoolForm) {
     content: msg,
     sound: CONFIG.sounds.dice,
   };
-  const rollMode = form.dicePoolOptions.rollMode ?? "roll";
+  const messageMode = form.dicePoolOptions.messageMode ?? "public";
 
-  // Apply roll mode mutations to chatData before creating the message
-  ChatMessage.applyRollMode(chatData, rollMode);
+  // Apply message mode mutations to chatData before creating the message
+  // @ts-expect-error fvtt-types 13 lacks Foundry 14's ChatMessage.applyMode
+  ChatMessage.applyMode(chatData, messageMode);
 
   // Actually create the chat message with the modified chatData
   ChatMessage.create(chatData, {

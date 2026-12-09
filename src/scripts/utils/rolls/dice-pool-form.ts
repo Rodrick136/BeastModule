@@ -4,10 +4,12 @@ const { ApplicationV2 } = foundry.applications.api;
 
 type ApplicationRenderOptions = foundry.applications.types.ApplicationRenderOptions;
 
+export type MessageMode = "public" | "gm" | "blind" | "self";
+
 export type DicePoolOptions = {
   cat: string,
   name: string,
-  rollMode?: ChatMessage.PassableRollMode,
+  messageMode?: MessageMode,
   rollOptions?: Partial<RollOptions>,
 };
 
