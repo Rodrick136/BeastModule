@@ -66,6 +66,7 @@ export class ScreenGM extends ApplicationV2 {
       this._vueApp.unmount();
       this._vueApp = null;
     }
-    return super.close(options);
+    await super.close(options);
+    return this;
   }
 }

@@ -53,11 +53,9 @@ watch(
       const name = newApp.dicePoolOptions.name || "Roll";
       let messageMode = newApp.dicePoolOptions.messageMode;
       if (!messageMode) {
-        const defaultMode = game.settings?.get(
-          "core",
-          // @ts-expect-error fvtt-types 13 lacks Foundry 14's core.messageMode
-          "messageMode",
-        ) as MessageMode | undefined;
+        const defaultMode = game.settings?.get("core", "messageMode") as
+          | MessageMode
+          | undefined;
         messageMode = defaultMode ?? "public";
       }
 

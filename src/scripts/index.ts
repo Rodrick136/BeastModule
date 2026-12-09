@@ -37,7 +37,7 @@ Hooks.once("ready", async () => {
 
 Hooks.on("getSceneControlButtons", (controls) => {
   // Ensure the target core layer exists
-  if (!controls.tokens) return;
+  if (!controls.tokens?.tools) return;
 
   // Append your tool straight into the active Token layer list
   controls.tokens.tools.beastGmScreen = {
@@ -66,7 +66,6 @@ Hooks.on("getSceneControlButtons", (controls) => {
 });
 
 /** Add the dice roller button **/
-// @ts-expect-error
 Hooks.on("renderChatInput", (chatApp, elements) => {
   Logger("Adding Dice Roller Button", {
     chatApp,

@@ -10,8 +10,8 @@
   "license": "All rights reserved",
   "version": "",
   "compatibility": {
-    "minimum": "13",
-    "verified": "14"
+    "minimum": "14",
+    "verified": "14.371"
   },
   "relationships": {
     "systems": [

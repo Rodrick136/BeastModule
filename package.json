@@ -18,7 +18,7 @@
     "@types/common-tags": "^1.8.4",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
-    "fvtt-types": "^13.346.0-beta.20250812191140",
+    "fvtt-types": "14.370.0-beta.20261107215328",
     "vite": "^8.1.4",
     "vue-tsc": "^3.3.7"
   },

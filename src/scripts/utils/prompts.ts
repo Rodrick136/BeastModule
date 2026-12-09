@@ -1,11 +1,13 @@
 import { html } from "common-tags";
 import { Logger } from "./logging";
 
-export function ConfirmationPrompt(): Promise<boolean> {
-  return foundry.applications.api.DialogV2.confirm({
+export async function ConfirmationPrompt(): Promise<boolean> {
+  // Dismissing the dialog resolves to null; treat that as "no".
+  const confirmed = await foundry.applications.api.DialogV2.confirm({
     window: { title: "Confirmation" },
     content: "<p>Are you sure?</p>",
   });
+  return confirmed ?? false;
 }
 
 type AnyDialogV2 = foundry.applications.api.DialogV2.Any;

@@ -255,7 +255,9 @@ export async function printDicePool(form: DicePoolForm) {
     })
     .join(", ");
 
-  const speaker = ChatMessage.getSpeaker({ actor: form.actor });
+  const speaker = ChatMessage.getSpeaker({
+    actor: form.actor as Actor.Stored | null,
+  });
   const chatData = {
     speaker: speaker,
     flavor: flavor ?? cat,
@@ -265,7 +267,6 @@ export async function printDicePool(form: DicePoolForm) {
   const messageMode = form.dicePoolOptions.messageMode ?? "public";
 
   // Apply message mode mutations to chatData before creating the message
-  // @ts-expect-error fvtt-types 13 lacks Foundry 14's ChatMessage.applyMode
   ChatMessage.applyMode(chatData, messageMode);
 
   // Actually create the chat message with the modified chatData
